@@ -85,8 +85,35 @@ jobs:
           path: |
             python-${{ matrix.puce }}.bin
             version-${{ matrix.puce }}.txt
+  pico-microbit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Moteur Python des Raspberry Pi Pico (version stable officielle)
+        run: |
+          mkdir sortie
+          for c in RPI_PICO:pico RPI_PICO_W:picow RPI_PICO2:pico2 RPI_PICO2_W:pico2w; do
+            B=${c%%:*}; N=${c##*:}
+            F=$(curl -fsSL https://micropython.org/download/$B/ | grep -oE "/resources/firmware/$B-[0-9]{8}-v[0-9]+\.[0-9]+(\.[0-9]+)?\.uf2" | head -1)
+            test -n "$F"; echo "$F" | tee -a sortie/versions-pico.txt
+            curl -fsSL -o sortie/python-$N.uf2 "https://micropython.org$F"
+          done
+      - name: Moteur Python des micro:bit v1 et v2 (versions officielles)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p t1 t2
+          gh release download --repo bbcmicrobit/micropython --pattern '*.hex' --dir t1
+          gh release download --repo microbit-foundation/micropython-microbit-v2 --pattern '*.hex' --dir t2
+          ls -la t1 t2 | tee -a sortie/versions-pico.txt
+          cp "$(ls t1/*.hex | head -1)" sortie/python-microbit1.hex
+          cp "$(ls t2/*.hex | head -1)" sortie/python-microbit2.hex
+          ls -la sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pico-microbit
+          path: sortie/*
   publier:
-    needs: [moteur, python]
+    needs: [moteur, python, pico-microbit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -94,7 +121,7 @@ jobs:
           path: art
       - name: Binaires sur la branche « binaires »
         run: |
-          mkdir pub && cp art/*/moteur-*.bin art/*/python-*.bin pub/ && cat art/*/version-*.txt > pub/versions-python.txt && cd pub
+          mkdir pub && cp art/*/moteur-*.bin art/*/python-*.bin pub/ && cat art/*/version-*.txt > pub/versions-python.txt && cp art/pico-microbit/* pub/ && cd pub
           echo "Moteurs de Programmateur ESP32 fabriqués le $(date -u '+%Y-%m-%d %H:%M') (commit ${GITHUB_SHA::7})" > LISEZMOI.txt
           git init -q -b binaires && git add . && git -c user.name=fabrication -c user.email=fabrication@noreply commit -qm "moteurs ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" binaires

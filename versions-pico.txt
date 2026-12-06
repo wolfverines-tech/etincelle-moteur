@@ -1,0 +1,15 @@
+/resources/firmware/RPI_PICO-20260824-v1.29.0.uf2
+/resources/firmware/RPI_PICO_W-20260824-v1.29.0.uf2
+/resources/firmware/RPI_PICO2-20260824-v1.29.0.uf2
+/resources/firmware/RPI_PICO2_W-20260824-v1.29.0.uf2
+t1:
+total 632
+drwxr-xr-x 2 runner runner   4096 Dec  6 13:50 .
+drwxr-xr-x 5 runner runner   4096 Dec  6 13:50 ..
+-rw-r--r-- 1 runner runner 635792 Dec  6 13:50 micropython-microbit-v1.1.1.hex
+
+t2:
+total 1220
+drwxr-xr-x 2 runner runner    4096 Dec  6 13:51 .
+drwxr-xr-x 5 runner runner    4096 Dec  6 13:50 ..
+-rw-r--r-- 1 runner runner 1239726 Dec  6 13:51 micropython-microbit-v2.1.1.hex

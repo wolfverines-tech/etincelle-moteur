@@ -16,6 +16,7 @@
 #include <Adafruit_SSD1306.h>
 #include "vm.h"
 #include "page.h"
+#include "flux.h"
 
 #define VERSION_MOTEUR "1.0"
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -57,7 +58,7 @@ static Adafruit_SSD1306 *ecran = nullptr; static uint8_t ecranSda = 255; static 
 static String lignesEcran[4]; static bool ecranChange = false; static uint32_t ecranMaj = 0;
 static uint8_t modeBroche[64]; static float valeurBroche[64];
 
-static void IRAM_ATTR impulsion(void *arg) { ((Compteur *)arg)->n++; }
+static void IRAM_ATTR impulsion(void *arg) { Compteur *c = (Compteur *)arg; c->n = c->n + 1; }
 
 static void libererPeripheriques() {
   for (int i = 0; i < 64; i++) {
@@ -277,7 +278,6 @@ static void pageProgramme() {
 
 // ---------------------------------------------------------------- liaison USB (trames binaires)
 // trame : E7 1A commande longueur(2) données… somme(XOR) ; réponse : même forme, commande | 0x80
-struct Flux { Stream *s; uint8_t etat; uint8_t cmd; uint16_t lon, recuN; uint8_t somme; uint8_t data[1100]; };
 static Flux fluxUsb;
 #if ARDUINO_USB_CDC_ON_BOOT
 static Flux fluxUart;

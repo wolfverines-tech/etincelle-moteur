@@ -29,10 +29,10 @@
 
 #define TAILLE_MAX 32768
 #define VARS_MAX 4096
-static uint8_t tamponA[TAILLE_MAX], tamponB[TAILLE_MAX];
-static uint8_t *prog = tamponA, *recu = tamponB;
+// Gros tampons pris sur le tas au démarrage (la RAM statique de l'ESP32 classique est limitée)
+static uint8_t *prog = nullptr, *recu = nullptr;
 static uint32_t tailleProg = 0, tailleRecue = 0, tailleAttendue = 0;
-static float vars[VARS_MAX];
+static float *vars = nullptr;
 static vm_t vm;
 static bool programmeOk = false, enMarche = false;
 static const char *erreurProg = "aucun programme";
@@ -346,6 +346,9 @@ static void lireFlux(Flux &f) {
 
 // ---------------------------------------------------------------- démarrage et boucle
 void setup() {
+  prog = (uint8_t *)malloc(TAILLE_MAX);
+  recu = (uint8_t *)malloc(TAILLE_MAX);
+  vars = (float *)calloc(VARS_MAX, sizeof(float));
   Serial.begin(115200);
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial0.begin(115200);

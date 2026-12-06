@@ -1,0 +1,66 @@
+# Fabrication automatique du moteur Étincelle pour les trois puces ESP32
+name: Fabrication du moteur
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  moteur:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - puce: esp32
+            fqbn: esp32:esp32:esp32
+            amorce: "0x1000"
+          - puce: esp32s3
+            fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc
+            amorce: "0x0"
+          - puce: esp32c3
+            fqbn: esp32:esp32:esp32c3:CDCOnBoot=cdc
+            amorce: "0x0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Outils ESP32 et bibliothèques
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32@3.0.7 --additional-urls $URL
+          arduino-cli lib install OneWire DallasTemperature "DHT sensor library" "Adafruit Unified Sensor" "Adafruit NeoPixel" "Adafruit SSD1306" "Adafruit GFX Library" "Adafruit BusIO"
+          pip install esptool
+      - name: Compilation
+        run: arduino-cli compile --fqbn ${{ matrix.fqbn }} --warnings default --output-dir sortie etincelle_moteur 2>&1 | tee compilation.txt; test ${PIPESTATUS[0]} -eq 0
+      - name: Image complète à flasher en 0x0
+        run: |
+          ls -la sortie
+          B0=$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)
+          python -m esptool --chip ${{ matrix.puce }} merge_bin -o moteur-${{ matrix.puce }}.bin \
+            ${{ matrix.amorce }} sortie/etincelle_moteur.ino.bootloader.bin \
+            0x8000 sortie/etincelle_moteur.ino.partitions.bin \
+            0xe000 "$B0" \
+            0x10000 sortie/etincelle_moteur.ino.bin
+          ls -la moteur-${{ matrix.puce }}.bin
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moteur-${{ matrix.puce }}
+          path: |
+            moteur-${{ matrix.puce }}.bin
+            compilation.txt
+  publier:
+    needs: moteur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Binaires sur la branche « binaires »
+        run: |
+          mkdir pub && cp art/*/moteur-*.bin pub/ && cd pub
+          echo "Moteurs Étincelle fabriqués le $(date -u '+%Y-%m-%d %H:%M') (commit ${GITHUB_SHA::7})" > LISEZMOI.txt
+          git init -q -b binaires && git add . && git -c user.name=fabrication -c user.email=fabrication@noreply commit -qm "moteurs ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" binaires

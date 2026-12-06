@@ -31,7 +31,7 @@ const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==un
 const fmt=(x,d)=>Number(x).toFixed(d||0).replace('.',',');
 function ecrire(v,x){fetch('/ecrire?v='+v+'&x='+x).catch(()=>{})}
 async function charger(){
-  try{const r=await fetch('/tdb');const j=await r.json();document.getElementById('nom').textContent=j.nom;el=j.elements;construire();}
+  try{const r=await fetch('/tdb');const ct=r.headers.get('content-type')||'';const j=JSON.parse(new TextDecoder(/8859/.test(ct)?'iso-8859-1':'utf-8').decode(await r.arrayBuffer()));document.getElementById('nom').textContent=j.nom;el=j.elements;construire();}
   catch(e){document.getElementById('e').textContent='ESP32 injoignable : nouvel essai…';setTimeout(charger,2000)}
 }
 function construire(){

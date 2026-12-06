@@ -1,4 +1,4 @@
-// Étincelle — moteur pour ESP32, ESP32-S3 et ESP32-C3
+// Programmateur ESP32 — moteur intégré pour ESP32, ESP32-S3 et ESP32-C3
 // Flashé une seule fois par l'appli. Il reçoit ensuite les programmes (USB ou WiFi), les garde en mémoire
 // et les exécute toutes les 10 ms dans la machine virtuelle (vm.c). Il sert aussi la page du tableau de bord.
 #include <Arduino.h>
@@ -18,7 +18,7 @@
 #include "page.h"
 #include "flux.h"
 
-#define VERSION_MOTEUR "1.0"
+#define VERSION_MOTEUR "1.1"
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
 #define NOM_PUCE "ESP32-S3"
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
@@ -211,7 +211,7 @@ static String infoJson() {
 static void demarrerWifi() {
   Preferences prefs; prefs.begin("wifi", true);
   modeWifi = prefs.getInt("mode", 0); ssid = prefs.getString("ssid", ""); motDePasse = prefs.getString("pass", "");
-  char defaut[24]; uint64_t mac = ESP.getEfuseMac(); snprintf(defaut, sizeof defaut, "etincelle-%04X", (unsigned)((mac >> 32) & 0xFFFF));
+  char defaut[24]; uint64_t mac = ESP.getEfuseMac(); snprintf(defaut, sizeof defaut, "esp32-%04X", (unsigned)((mac >> 32) & 0xFFFF));
   nomWifi = prefs.getString("nom", defaut);
   prefs.end();
   WiFi.persistent(false);
@@ -222,7 +222,7 @@ static void demarrerWifi() {
     if (WiFi.status() == WL_CONNECTED) { adresseIp = WiFi.localIP().toString(); MDNS.begin(nomWifi.c_str()); MDNS.addService("http", "tcp", 80); return; }
   }
   // point d'accès de l'ESP32 (réglage par défaut, ou réseau introuvable)
-  WiFi.mode(WIFI_AP); WiFi.softAP(nomWifi.c_str(), "etincelle");
+  WiFi.mode(WIFI_AP); WiFi.softAP(nomWifi.c_str(), "programme");
   adresseIp = WiFi.softAPIP().toString(); MDNS.begin(nomWifi.c_str()); MDNS.addService("http", "tcp", 80);
 }
 static void reglerWifi(int mode, const String &s, const String &p, const String &nom) {

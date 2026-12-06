@@ -1,4 +1,4 @@
-// Étincelle — machine virtuelle du moteur (identique à ui/vm.js de l'appli)
+// Programmateur ESP32 — machine virtuelle du moteur (identique à ui/vm.js de l'appli)
 #include "vm.h"
 #include <string.h>
 #include <math.h>

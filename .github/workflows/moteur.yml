@@ -1,4 +1,6 @@
-# Fabrication automatique du moteur Étincelle pour les trois puces ESP32
+# Fabrication automatique des moteurs de Programmateur ESP32 pour les trois puces :
+# - moteur intégré (blocs et grafcet, compilé ici)
+# - moteur Python (version stable officielle, récupérée et mise en forme pour l'installation depuis l'appli)
 name: Fabrication du moteur
 on:
   push:
@@ -51,8 +53,40 @@ jobs:
           path: |
             moteur-${{ matrix.puce }}.bin
             compilation.txt
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - puce: esp32
+            carte: ESP32_GENERIC
+            amorce: "0x1000"
+          - puce: esp32s3
+            carte: ESP32_GENERIC_S3
+            amorce: "0x0"
+          - puce: esp32c3
+            carte: ESP32_GENERIC_C3
+            amorce: "0x0"
+    steps:
+      - name: Dernière version stable
+        run: |
+          pip install esptool
+          PAGE=$(curl -fsSL https://micropython.org/download/${{ matrix.carte }}/)
+          F=$(echo "$PAGE" | grep -oE "/resources/firmware/${{ matrix.carte }}-[0-9]{8}-v[0-9]+\.[0-9]+(\.[0-9]+)?\.bin" | head -1)
+          test -n "$F"
+          echo "$F" | tee version-${{ matrix.puce }}.txt
+          curl -fsSL -o brut.bin "https://micropython.org$F"
+          python -m esptool --chip ${{ matrix.puce }} merge_bin -o python-${{ matrix.puce }}.bin ${{ matrix.amorce }} brut.bin
+          ls -la python-${{ matrix.puce }}.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-${{ matrix.puce }}
+          path: |
+            python-${{ matrix.puce }}.bin
+            version-${{ matrix.puce }}.txt
   publier:
-    needs: moteur
+    needs: [moteur, python]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -60,7 +94,7 @@ jobs:
           path: art
       - name: Binaires sur la branche « binaires »
         run: |
-          mkdir pub && cp art/*/moteur-*.bin pub/ && cd pub
-          echo "Moteurs Étincelle fabriqués le $(date -u '+%Y-%m-%d %H:%M') (commit ${GITHUB_SHA::7})" > LISEZMOI.txt
+          mkdir pub && cp art/*/moteur-*.bin art/*/python-*.bin pub/ && cat art/*/version-*.txt > pub/versions-python.txt && cd pub
+          echo "Moteurs de Programmateur ESP32 fabriqués le $(date -u '+%Y-%m-%d %H:%M') (commit ${GITHUB_SHA::7})" > LISEZMOI.txt
           git init -q -b binaires && git add . && git -c user.name=fabrication -c user.email=fabrication@noreply commit -qm "moteurs ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" binaires

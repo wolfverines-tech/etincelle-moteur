@@ -1,8 +1,8 @@
-// Étincelle — page du tableau de bord servie par l'ESP32 (téléphone, tablette, PC sur le même WiFi)
+// Programmateur ESP32 — page du tableau de bord servie par l'ESP32 (téléphone, tablette, PC sur le même WiFi)
 #pragma once
 static const char PAGE_TDB[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Étincelle</title>
+<title>Tableau de bord</title>
 <style>
 :root{--f:#14181d;--c:#1f252d;--b:#323b46;--t:#e8edf2;--p:#93a1b0;--a:#ffb347}
 *{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px system-ui,sans-serif}
@@ -22,7 +22,7 @@ header b{font-size:18px}header span{color:var(--p);font-size:13px;margin-left:au
 input[type=range]{width:100%}
 #e{color:#ff7b6b;padding:0 16px}
 </style></head><body>
-<header><b>⚡ Étincelle</b><span id="nom"></span></header>
+<header><b>⚡ Tableau de bord</b><span id="nom"></span></header>
 <div id="e"></div><div id="g"></div>
 <script>
 const COUL=['#3fae5a','#d94b3f','#e88a2e','#e6c32e','#3c8dde','#e8edf2'];

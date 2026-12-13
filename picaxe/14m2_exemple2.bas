@@ -31,16 +31,16 @@ demarrage:
 
 principal:
   ; ---- horloge en centièmes de seconde, recalée sur le compteur « time » du PICAXE
-  b13 = time & 255
-  if b13 <> b12 then	; nouvelle seconde
-    b12 = b13
+  w13 = time			; une seule lecture de time par tour (il peut changer à tout moment)
+  if b26 <> b12 then	; nouvelle seconde (b26 = octet bas de w13)
+    b12 = b26
     w8 = 16000 / w7 min 1	; durée d'un tour (seizièmes de ms)
     w7 = 0
     w9 = 0
   endif
   inc w7
-  w13 = w9 / 160
-  w10 = time * 100 + w13
+  w12 = w9 / 160
+  w10 = w13 * 100 + w12
   w9 = w9 + w8 max 15840	; temps écoulé dans la seconde (seizièmes de ms)
 
   ; --- Entrée (bouton · C.3) : entree1

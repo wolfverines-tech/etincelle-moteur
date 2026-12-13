@@ -5,6 +5,7 @@ name: Fabrication du moteur
 on:
   push:
     branches: [main]
+    paths-ignore: ['picaxe/**', '.github/workflows/picaxe.yml']
   workflow_dispatch:
 permissions:
   contents: write

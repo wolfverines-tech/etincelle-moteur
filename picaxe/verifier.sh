@@ -12,7 +12,10 @@ for f in *.bas; do
   sortie=$(cd /tmp && timeout 60 "$exe" -s essai.bas 2>&1); code=$?
   err=$(cat /tmp/essai.err 2>/dev/null)
   { echo "=== $f (code $code)"; echo "$sortie"; echo "--- essai.err :"; echo "$err"; } > "$RES/${f%.bas}.txt"
-  if [ $code -eq 0 ] && [ -z "$err" ]; then ok=$((ok+1)); echo "OK  $f : $(echo "$sortie" | grep -i -m1 'memory\|bytes\|octets')" >> "$RES/resume.txt"
+  if [ $code -eq 0 ] && [ -z "$err" ]; then
+    if [[ "$f" == *_erreur* ]]; then ko=$((ko+1)); echo "KO  $f : aurait dû être refusé" >> "$RES/resume.txt"
+    else ok=$((ok+1)); echo "OK  $f : $(echo "$sortie" | grep -i -m1 'memory\|bytes\|octets')" >> "$RES/resume.txt"; fi
+  elif [[ "$f" == *_erreur* ]]; then ok=$((ok+1)); echo "OK  $f (refusé comme prévu) : $(echo "$err" | tr '\n' ' ' | cut -c1-200)" >> "$RES/resume.txt"
   else ko=$((ko+1)); echo "KO  $f : $(echo "$sortie $err" | tr '\n' ' ' | cut -c1-400)" >> "$RES/resume.txt"; fi
   rm -f /tmp/essai.err
 done

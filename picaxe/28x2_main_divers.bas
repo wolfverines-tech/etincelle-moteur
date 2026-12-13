@@ -1,6 +1,6 @@
 #picaxe 28X2
 symbol LED = S.13
-symbol total = w5
+symbol total = w9
   settimer t1s_8
   adcsetup = %0000000000000001
   put 10, 42

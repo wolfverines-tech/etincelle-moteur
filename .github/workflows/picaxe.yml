@@ -1,0 +1,35 @@
+# Contrôle du BASIC produit par µStudio avec les compilateurs officiels des PICAXE (syntaxe seulement, -s)
+name: Contrôle BASIC PICAXE
+on:
+  push:
+    branches: [main]
+    paths: ['picaxe/**', '.github/workflows/picaxe.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilateurs officiels (Linux)
+        run: |
+          mkdir -p "$RUNNER_TEMP/comp" && cd "$RUNNER_TEMP/comp"
+          curl -fsSL -o picaxe.tgz https://picaxe.com/downloads/picaxe.tgz
+          tar xzf picaxe.tgz
+          find . -type f | head -40
+          file $(find . -type f -iname 'picaxe*' ! -name '*.tgz' | head -3) || true
+      - name: Bibliothèques 32 bits (si besoin)
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libc6:i386 libstdc++6:i386 || true
+      - name: Contrôle de syntaxe
+        run: bash picaxe/verifier.sh "$RUNNER_TEMP/comp" "$RUNNER_TEMP/resultats"
+      - name: Résultats sur la branche « picaxe-resultats »
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/resultats"
+          (cd "$RUNNER_TEMP/comp" && find . -type f | head -60) > fichiers-compilateurs.txt
+          git init -q -b picaxe-resultats && git add . && git -c user.name=controle -c user.email=controle@noreply commit -qm "contrôle ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" picaxe-resultats

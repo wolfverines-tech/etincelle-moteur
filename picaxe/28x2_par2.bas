@@ -1,0 +1,3 @@
+#picaxe 28X2
+w1 = w2 / (b5 + 2)
+end

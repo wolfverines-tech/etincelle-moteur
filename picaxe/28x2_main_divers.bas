@@ -6,7 +6,7 @@ symbol total = w5
   put 10, 42
 principal:
   readadc10 0, w1
-  total = w1 * 3 + (w1 / 2)          ; parentheses : X2 seulement
+  total = w1 * 3
   for b2 = 10 to 0 step -2
     toggle LED
     pause 50

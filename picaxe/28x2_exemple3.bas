@@ -27,7 +27,7 @@ demarrage:
 
 principal:
   ; ---- horloge approximative (la minuterie sert aux servomoteurs)
-  pause 9
+  pause 10
   w22 = w22 + 2
 
   ; --- Entrée analogique (potentiomètre · S.A0) : ana1
@@ -37,9 +37,7 @@ principal:
   ; --- Mise à l'échelle (0…1023 → 0…180) : echelle1
   peek v_ana1, word w27
   w26 = 0
-  if w27 > 0 then
-    w26 = w27 - 0
-  endif
+  w26 = w27
   w26 = w26 max 1023	; ne pas dépasser la plage d'entrée
   ; écart × 0,176 (calcul entier : ** donne la partie haute du produit)
   w25 = w26 ** 11531

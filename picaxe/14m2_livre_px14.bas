@@ -29,7 +29,7 @@ demarrage:
   do
     @bptrinc = 0
   loop until bptr > 42
-  w8 = 157		; durée estimée d'un tour, en seizièmes de ms (recalée chaque seconde)
+  w8 = 154		; durée estimée d'un tour, en seizièmes de ms (recalée chaque seconde)
   b12 = time & 255
 
 principal:
@@ -77,9 +77,7 @@ principal:
   ; --- Mise à l'échelle (0…1023 → 0…100) : echelle1
   peek v_ana1, word w13
   w12 = 0
-  if w13 > 0 then
-    w12 = w13 - 0
-  endif
+  w12 = w13
   w12 = w12 max 1023	; ne pas dépasser la plage d'entrée
   ; écart × 0,0978 (calcul entier : ** donne la partie haute du produit)
   w11 = w12 ** 6406

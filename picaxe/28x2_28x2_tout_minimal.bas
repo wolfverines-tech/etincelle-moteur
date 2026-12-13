@@ -255,9 +255,7 @@ principal:
   ; --- Mise à l'échelle (0…1023 → 0…2000) : echelle2
   peek v_ana1, word w27
   w26 = 0
-  if w27 > 0 then
-    w26 = w27 - 0
-  endif
+  w26 = w27
   w26 = w26 max 1023	; ne pas dépasser la plage d'entrée
   ; écart × 1,955 (calcul entier : ** donne la partie haute du produit)
   w24 = w26 ** 1

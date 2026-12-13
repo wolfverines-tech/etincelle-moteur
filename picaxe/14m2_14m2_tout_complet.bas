@@ -80,7 +80,7 @@ demarrage:
   do
     @bptrinc = 0
   loop until bptr > 120
-  w8 = 951		; durée estimée d'un tour, en seizièmes de ms (recalée chaque seconde)
+  w8 = 948		; durée estimée d'un tour, en seizièmes de ms (recalée chaque seconde)
   b12 = time & 255
   w13 = 1
   poke v_inter1, word w13
@@ -262,9 +262,7 @@ principal:
   ; --- Mise à l'échelle (0…1023 → 0…2000) : echelle2
   peek v_ana1, word w13
   w12 = 0
-  if w13 > 0 then
-    w12 = w13 - 0
-  endif
+  w12 = w13
   w12 = w12 max 1023	; ne pas dépasser la plage d'entrée
   ; écart × 1,955 (calcul entier : ** donne la partie haute du produit)
   w5 = w12 ** 1

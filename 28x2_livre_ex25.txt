@@ -1,0 +1,11 @@
+=== 28x2_livre_ex25.bas (code 0)
+
+PICAXE-28X2 (40X2) Compiler
+Version 3.1
+Copyright (c) 1996-2014
+Revolution Education Ltd
+
+Compiled successfully.
+Memory used = 90 out of 4096 bytes.
+--- essai.err :
+

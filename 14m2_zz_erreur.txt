@@ -1,0 +1,17 @@
+=== 14m2_zz_erreur.bas (code 1)
+
+PICAXE-14M2 Compiler
+Version 3.1
+Copyright (c) 1996-2014
+Revolution Education Ltd
+
+
+  pause 500 500
+               ^
+line# 4, col# 15
+
+Error: syntax error
+--- essai.err :
+  pause 500 500
+               ^
+line# 4, col# 15 Error: syntax error
